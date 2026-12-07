@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nạo Vét Nhánh Sông Cầu Ông Nhiêu 2 (Rạch Mương Củi) - 1.750 m</title>
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body oncontextmenu="return false;" class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-teal-500/30 selection:text-teal-200 flex flex-col min-h-screen lg:h-screen lg:overflow-hidden">
+
+    <!-- Thanh Header trên cùng -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 shrink-0 z-20 shadow-md">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <!-- Tiêu đề dự án & Badge -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="bg-teal-500/15 border border-teal-500/30 p-2 rounded-xl text-teal-400 shrink-0">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-sm sm:text-base font-bold text-white truncate">
+                            Nạo Vét Nhánh Sông Cầu Ông Nhiêu 2 (Rạch Mương Củi) – 1.750 m
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-400 border border-sky-500/30 shrink-0">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i>
+                            Phường Long Trường, TP. Hồ Chí Minh
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate mt-0.5">
+                        Báo cáo Đề xuất Chủ trương Đầu tư (Pre-FS) • Tổng chiều dài L = 1.750 m (570m + 100m + 130m + 450m + 500m)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thanh trạng thái trạm & Thao tác nhanh -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 gap-2">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse shrink-0"></span>
+                    <span id="headerStationLabel" class="text-xs font-medium text-slate-200 truncate max-w-[260px] sm:max-w-xs">
+                        Trạm 01 - Cửa Rạch Ông Nhiêu & Toàn cảnh Rạch Mương Củi (Km0+000)
+                    </span>
+                    <button 
+                        onclick="reloadCurrentStation()" 
+                        title="Tải lại dữ liệu không gian 360°"
+                        class="ml-1 p-1 bg-slate-800 hover:bg-slate-700 text-teal-400 rounded-lg transition-colors shrink-0"
+                    >
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Nút Sơ đồ tuyến 1.750m -->
+                <button 
+                    onclick="toggleSchematicMap()" 
+                    id="btnSchematicMap"
+                    class="px-3 py-2 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5"
+                    title="Bật/tắt sơ đồ mặt bằng Rạch Mương Củi 1.750 m"
+                >
+                    <i data-lucide="map" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span class="hidden sm:inline" id="schematicBtnText">Ẩn sơ đồ tuyến</span>
+                </button>
+
+                <!-- Nút Mở rộng không gian quan sát -->
+                <button 
+                    onclick="toggleExpandedView()" 
+                    id="btnExpandView"
+                    class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5"
+                    title="Mở rộng tối đa khung quan sát 360°"
+                >
+                    <i data-lucide="panel-right-close" class="w-3.5 h-3.5 text-teal-400"></i>
+                    <span class="hidden sm:inline" id="expandViewText">Mở rộng khung 360°</span>
+                </button>
+
+                <!-- Nút Toàn màn hình -->
+                <button 
+                    onclick="toggleFullscreen()" 
+                    id="btnFullscreen"
+                    class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5"
+                    title="Phóng to toàn màn hình khung 360°"
+                >
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span class="hidden sm:inline">Toàn màn hình</span>
+                </button>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Khu vực làm việc chính (Split-Screen) -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- CỘT TRÁI (~65%): Trình xem toàn cảnh 360° & Sơ đồ tuyến -->
+        <section id="viewerContainer" class="w-full lg:w-[65%] h-[60vh] sm:h-[64vh] lg:h-full flex flex-col bg-slate-950 border-b lg:border-b-0 lg:border-r border-slate-800 relative transition-all duration-300">
+            
+            <!-- Thanh chuyển đổi nhanh 3 Trạm 360° -->
+            <div class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
+                        <i data-lucide="radar" class="w-3.5 h-3.5 text-teal-400"></i>
+                        3 Trạm Flycam:
+                    </span>
+                    <div id="stationList" class="flex items-center gap-1.5">
+                        <!-- Các nút trạm 360 được render bằng JS -->
+                    </div>
+                </div>
+                <div class="hidden xl:flex items-center gap-1.5 shrink-0 text-[11px] text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                    <i data-lucide="file-text" class="w-3 h-3 text-teal-400"></i>
+                    <span>Hồ sơ Đề xuất Chủ trương Đầu tư</span>
+                </div>
+            </div>
+
+            <!-- Dải thông tin lý trình & đặc điểm địa hình từng góc máy flycam -->
+            <div class="bg-slate-900/75 border-b border-slate-800/90 px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+                <div class="flex items-start sm:items-center gap-2 min-w-0">
+                    <span id="stationChainageBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40 shrink-0">
+                        Km0+000
+                    </span>
+                    <p id="stationTerrainDesc" class="text-xs text-slate-300 leading-snug line-clamp-2 sm:line-clamp-1">
+                        Bao quát ngã ba hợp lưu Rạch Ông Nhiêu và đoạn đầu Rạch Mương Củi (dài 570m) qua vùng trũng Phường Long Trường.
+                    </p>
+                </div>
+                <span id="stationElevationTag" class="text-[11px] font-medium text-sky-400 bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 rounded-md shrink-0 self-start sm:self-center">
+                    Ngã ba Rạch Ông Nhiêu
+                </span>
+            </div>
+
+            <!-- Khung nhúng Iframe 360° & Bản đồ sơ họa mặt bằng SVG tương tác -->
+            <div class="relative flex-1 w-full h-full bg-slate-900 overflow-hidden group">
+                <!-- Màn hình chờ / Fallback nền -->
+                <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-400 z-0 p-6 text-center pointer-events-none">
+                    <div class="w-10 h-10 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                    <p class="text-sm font-medium text-slate-300">Đang khởi tạo mô hình không gian 360° hiện trường...</p>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md">Dùng chuột trái kéo để xoay 360°, cuộn con lăn để phóng to/thu nhỏ quan sát hiện trạng sử dụng đất, bờ rạch và các điểm giao cắt.</p>
+                </div>
+
+                <!-- Khung cắt overscan loại bỏ hoàn toàn nhãn địa danh & watermark -->
+                <div class="relative z-10 w-full h-full overflow-hidden">
+                    <iframe 
+                        id="panoFrame"
+                        src="about:blank"
+                        style="top: -50px; height: calc(100% + 122px);"
+                        class="absolute left-0 w-full border-0"
+                        allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking; geolocation"
+                        allowfullscreen
+                        loading="eager"
+                        title="Trình xem toàn cảnh 360 độ hiện trường tuyến rạch 1,3 km"
+                    ></iframe>
+                </div>
+
+                <!-- Dải mask gradient che mép trên/dưới -->
+                <!-- BẢN ĐỒ SƠ HỌA MẶT BẰNG TUYẾN 1.750 M TƯƠNG TÁC (SVG OVERLAY) -->
+                <div id="schematicMapOverlay" class="absolute top-3 left-3 z-20 w-[300px] sm:w-[375px] bg-slate-950/92 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300">
+                    <div class="px-3 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0" title="Đã lưu cấu hình sơ đồ"></span>
+                            <span class="text-[11px] font-bold text-slate-100 uppercase tracking-wide truncate">Sơ đồ Rạch Mương Củi (1.750 m)</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="toggleSchematicZoom()" id="btnSchematicZoom" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-teal-300 text-[10px] font-semibold rounded transition-colors flex items-center gap-1" title="Phóng to / Thu nhỏ khung sơ đồ">
+                                <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                                <span id="schematicZoomText">Phóng to</span>
+                            </button>
+                            <button onclick="toggleSchematicMap()" class="p-1 text-slate-400 hover:text-white rounded transition-colors" title="Đóng sơ đồ">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5">
+                        <div class="relative w-full aspect-[360/218] rounded-xl bg-slate-900 border border-slate-800/90 overflow-hidden">
+                            <svg id="schematicSvgOverlay" viewBox="0 0 360 218" class="relative z-10 w-full h-full select-none">
+                                <defs>
+                                    <pattern id="techGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+                                        <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#1e293b" stroke-width="0.6" />
+                                    </pattern>
+                                    <filter id="cyanGlow" x="-25%" y="-25%" width="150%" height="150%">
+                                        <feGaussianBlur stdDeviation="1.8" result="blur" />
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                    </filter>
+                                    <filter id="textShadow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#020617" flood-opacity="0.95"/>
+                                    </filter>
+                                </defs>
+
+                                <!-- Nền kỹ thuật tối + Lưới tọa độ -->
+                                <rect width="360" height="218" fill="#0b1220" />
+                                <rect width="360" height="218" fill="url(#techGrid)" />
+
+                                <!-- Dòng chảy Rạch Ông Nhiêu (bên trái) -->
+                                <path d="M 32 10 Q 68 65 66 135 T 88 215" fill="none" stroke="#1e3a5f" stroke-width="18" stroke-linecap="round" />
+                                <path d="M 32 10 Q 68 65 66 135 T 88 215" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.5" />
+
+                                <!-- Các khu ao đầm & vùng trũng mô phỏng -->
+                                <rect x="136" y="76" width="24" height="44" rx="4" fill="#0f293a" stroke="#1e3a5f" stroke-width="0.8" />
+                                <rect x="166" y="84" width="20" height="32" rx="4" fill="#0f293a" stroke="#1e3a5f" stroke-width="0.8" />
+                                <rect x="218" y="114" width="22" height="28" rx="4" fill="#0f293a" stroke="#1e3a5f" stroke-width="0.8" />
+                                <rect x="180" y="132" width="26" height="22" rx="4" fill="#0f293a" stroke="#1e3a5f" stroke-width="0.8" />
+
+                                <!-- Tuyến Cao tốc HCM - LT - DG (phía dưới) -->
+                                <path d="M 8 142 L 352 198" fill="none" stroke="#334155" stroke-width="9" />
+                                <path d="M 8 142 L 352 198" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="5 4" />
+
+                                <!-- Tuyến Đường Trường Lưu (bên phải) -->
+                                <path d="M 322 14 L 284 186" fill="none" stroke="#334155" stroke-width="6" />
+
+                                <!-- Nhãn địa danh định vị -->
+                                <text x="46" y="64" fill="#7dd3fc" font-size="9.5" font-weight="800" filter="url(#textShadow)" transform="rotate(82 46,64)">RẠCH ÔNG NHIÊU</text>
+                                <text x="108" y="172" fill="#cbd5e1" font-size="8" font-weight="800" filter="url(#textShadow)" transform="rotate(9.2 108,172)">CAO TỐC HCM – LT – DG</text>
+                                <text x="306" y="95" fill="#94a3b8" font-size="7.5" font-weight="700" filter="url(#textShadow)" transform="rotate(102 306,95)">Đ. TRƯỜNG LƯU</text>
+
+                                <!-- Nhánh phụ phía Bắc (100m) -->
+                                <path d="M 188 73 L 200 54" fill="none" stroke="#00ffff" stroke-width="2.8" stroke-linecap="round" filter="url(#cyanGlow)" />
+
+                                <!-- Nhánh vòng khu ao đầm phía Nam (500m) -->
+                                <path d="M 210 88 L 200 109 L 190 105 L 180 123 L 220 144 L 212 160" fill="none" stroke="#00ffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" />
+
+                                <!-- Tuyến Rạch Mương Củi (570m + 130m + 450m) -->
+                                <path d="M 76 89 L 98 72 L 118 72 L 137 64 L 156 64 L 188 73 L 210 88 L 245 104 L 270 121 L 256 146" fill="none" stroke="#00ffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" />
+
+                                <!-- Nhãn chiều dài từng phân đoạn -->
+                                <text x="108" y="54" fill="#67e8f9" font-size="7.5" font-weight="800" filter="url(#textShadow)">RẠCH MƯƠNG CỦI (570m)</text>
+                                <text x="206" y="53" fill="#fef08a" font-size="7.5" font-weight="800" filter="url(#textShadow)">100m</text>
+                                <text x="197" y="75" fill="#fef08a" font-size="7.5" font-weight="800" filter="url(#textShadow)">130m</text>
+                                <text x="253" y="102" fill="#fef08a" font-size="7.5" font-weight="800" filter="url(#textShadow)">450m</text>
+                                <text x="148" y="139" fill="#fef08a" font-size="7.5" font-weight="800" filter="url(#textShadow)">Nhánh 500m</text>
+
+                                <!-- Trạm 01: Km0+000 -->
+                                <g id="mapNode-st-01" onclick="selectStation('st-01', true)" class="cursor-pointer group">
+                                    <circle cx="76" cy="89" r="11" fill="#14b8a6" fill-opacity="0.35" class="map-pulse" />
+                                    <circle cx="76" cy="89" r="5" fill="#14b8a6" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="62" y="97" width="28" height="13" rx="3" fill="#090d16" fill-opacity="0.9" stroke="#14b8a6" stroke-width="1" />
+                                    <text x="76" y="106" text-anchor="middle" fill="#5eead4" font-size="7.5" font-weight="800">T.01</text>
+                                </g>
+
+                                <!-- Trạm 02: Ngã ba phân nhánh -->
+                                <g id="mapNode-st-02" onclick="selectStation('st-02', true)" class="cursor-pointer group">
+                                    <circle cx="188" cy="73" r="11" fill="#0ea5e9" fill-opacity="0.25" class="map-pulse" />
+                                    <circle cx="188" cy="73" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="174" y="81" width="28" height="13" rx="3" fill="#090d16" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1" />
+                                    <text x="188" y="90" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="800">T.02</text>
+                                </g>
+
+                                <!-- Trạm 03: Cuối đoạn 450m -->
+                                <g id="mapNode-st-03" onclick="selectStation('st-03', true)" class="cursor-pointer group">
+                                    <circle cx="256" cy="146" r="11" fill="#0ea5e9" fill-opacity="0.25" class="map-pulse" />
+                                    <circle cx="256" cy="146" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+                                    <rect x="242" y="154" width="28" height="13" rx="3" fill="#090d16" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1" />
+                                    <text x="256" y="163" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="800">T.03</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-0.5">
+                            <span>Bấm điểm T.01 – T.03 để đổi góc 360°</span>
+                            <span class="text-cyan-400 font-semibold">Tổng L = 1.750 m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh công cụ nổi phía dưới khung 360° -->
+                <div class="absolute bottom-3 left-3 right-3 z-20 flex justify-end pointer-events-none">
+                    <button 
+                        onclick="focusObservationForm()"
+                        class="bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-teal-950/60 border border-teal-400/30 flex items-center justify-center gap-2 transition-all pointer-events-auto active:scale-95"
+                    >
+                        <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+                        <span>Ghi nhận hiện trạng phục vụ Pre-FS</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (~35%): Bảng điều khiển Đề xuất Chủ trương Đầu tư 2 Tab -->
+        <aside id="sidePanelContainer" class="w-full lg:w-[35%] flex-1 lg:h-full flex flex-col bg-slate-900 overflow-hidden transition-all duration-300">
+            
+            <!-- Thanh điều hướng 2 Tab -->
+            <nav class="grid grid-cols-2 bg-slate-950 border-b border-slate-800 p-1.5 gap-1 shrink-0" role="tablist">
+                <button 
+                    onclick="switchTab('notes')" 
+                    id="tab-btn-notes"
+                    class="tab-btn active flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-teal-400 shadow-sm border border-slate-700/80"
+                >
+                    <i data-lucide="clipboard-edit" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Hiện trạng 360°</span>
+                    <span id="notesCountBadge" class="px-1.5 py-0.2 bg-teal-500/20 text-teal-300 rounded-full text-[10px]">0</span>
+                </button>
+                <button 
+                    onclick="switchTab('specs')" 
+                    id="tab-btn-specs"
+                    class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+                >
+                    <i data-lucide="ruler" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Quy mô đầu tư</span>
+                </button>
+            </nav>
+
+            <!-- NỘI DUNG TAB 1: GHI NHẬN HIỆN TRẠNG KHẢO SÁT 360° -->
+            <div id="tab-panel-notes" class="tab-panel flex-1 flex flex-col overflow-y-auto p-4 space-y-4">
+                
+                <!-- Form thêm ghi nhận hiện trạng mới -->
+                <form id="noteForm" onsubmit="addObservationNote(event)" class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-3 shadow-inner">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            Thêm ghi nhận hiện trạng (Pre-FS)
+                        </h2>
+                        <span id="currentStationTag" class="text-[11px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded-md border border-slate-700/70">
+                            Trạm 01 (Km0+000)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Lý trình tuyến rạch</label>
+                            <input 
+                                type="text" 
+                                id="noteChainage" 
+                                required
+                                placeholder="VD: Km0+350"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Vị trí phân đoạn / nhánh rạch</label>
+                            <select 
+                                id="noteSide" 
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
+                            >
+                                <option value="Đoạn chính từ Rạch Ông Nhiêu (570m)">Đoạn chính từ Rạch Ông Nhiêu (570m)</option>
+                                <option value="Nhánh rẽ phía Bắc (100m)">Nhánh rẽ phía Bắc (100m)</option>
+                                <option value="Đoạn chuyển tiếp giữa tuyến (130m)">Đoạn chuyển tiếp giữa tuyến (130m)</option>
+                                <option value="Đoạn phía Đông giáp dân cư (450m)">Đoạn phía Đông giáp dân cư (450m)</option>
+                                <option value="Nhánh vòng ao đầm giáp Cao tốc (500m)">Nhánh vòng ao đầm giáp Cao tốc (500m)</option>
+                                <option value="Ngã ba hợp lưu Rạch Ông Nhiêu">Ngã ba hợp lưu Rạch Ông Nhiêu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Nội dung đề xuất đầu tư</label>
+                            <textarea 
+                                id="noteCategory" 
+                                rows="2"
+                                required
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-teal-300 font-medium leading-relaxed focus:outline-none focus:border-teal-500 resize-none"
+                            >Phát quang bờ rạch, nạo vét rạch, khơi thông dòng chảy, gia cố và đắp bờ, lắp đặt biển báo</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Mức độ cần thiết đầu tư</label>
+                            <select 
+                                id="notePriority" 
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
+                            >
+                                <option value="Cấp bách">Cấp bách (Ưu tiên cao)</option>
+                                <option value="Cần thiết" selected>Cần thiết (Đầu tư đồng bộ)</option>
+                                <option value="Bổ sung">Bổ sung (Theo quy hoạch)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Đánh giá hiện trạng & Đề xuất quy mô</label>
+                        <textarea 
+                            id="noteDesc" 
+                            rows="2" 
+                            required
+                            placeholder="Mô tả hiện trạng lòng rạch, phạm vi đất dự kiến thu hồi, quy mô tuyến kè hoặc vị trí cắm biển báo..."
+                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500 resize-none"
+                        ></textarea>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        class="w-full py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow"
+                    >
+                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                        <span>Lưu vào dữ liệu hiện trạng</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- NỘI DUNG TAB 2: QUY MÔ ĐẦU TƯ -->
+            <div id="tab-panel-specs" class="tab-panel hidden flex-1 flex flex-col overflow-y-auto p-4 space-y-4">
+                <!-- Nhóm 1: Quy mô đầu tư đề xuất tuyến 1.750 m -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800/80 px-3.5 py-2.5 border-b border-slate-700/80 flex items-center gap-2">
+                        <i data-lucide="ruler" class="w-4 h-4 text-amber-400"></i>
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wide">1. Quy mô đầu tư dự kiến (L = 1.750 m)</h3>
+                    </div>
+                    <div class="p-3.5 space-y-2.5 text-xs text-slate-300">
+                        <div class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">Tên công trình:</span>
+                            <span class="font-semibold text-white text-right">Nạo vét nhánh sông Cầu Ông Nhiêu 2 (Rạch Mương Củi)</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">Địa điểm xây dựng:</span>
+                            <span class="font-semibold text-white">Phường Long Trường, TP. Hồ Chí Minh</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-slate-800">
+                            <span class="text-slate-400">Tổng chiều dài nạo vét:</span>
+                            <span class="font-semibold text-cyan-300">1.750 m (5 phân đoạn)</span>
+                        </div>
+                        <div class="py-1 border-b border-slate-800">
+                            <span class="text-slate-400 block mb-1.5">Chi tiết chiều dài các nhánh Rạch Mương Củi:</span>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-slate-950 p-2 rounded-lg border border-slate-800">
+                                <div>• Đoạn từ R. Ông Nhiêu: <strong class="text-white">570 m</strong></div>
+                                <div>• Nhánh rẽ phía Bắc: <strong class="text-white">100 m</strong></div>
+                                <div>• Đoạn nối giữa tuyến: <strong class="text-white">130 m</strong></div>
+                                <div>• Đoạn phía Đông: <strong class="text-white">450 m</strong></div>
+                                <div class="col-span-2">• Nhánh vòng khu ao đầm giáp Cao tốc HCM–LT–DG: <strong class="text-white">500 m</strong></div>
+                            </div>
+                        </div>
+                        <div class="py-1">
+                            <span class="text-slate-400 block mb-1">Công tác chính đề xuất:</span>
+                            <p class="text-[11px] text-slate-300 bg-slate-950 p-2 rounded-lg border border-slate-800 leading-relaxed">
+                                Phát quang bờ rạch; nạo vét rạch và khơi thông dòng chảy toàn tuyến 1.750 m ra Rạch Ông Nhiêu; gia cố và đắp bờ bảo vệ chống sạt lở; lắp đặt hệ thống biển báo hành lang bảo vệ rạch và báo hiệu đường thủy.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhóm 2: Tổng mức đầu tư -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800/80 px-3.5 py-2.5 border-b border-slate-700/80 flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i>
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wide">2. Tổng mức đầu tư dự kiến</h3>
+                    </div>
+                    <div class="p-3.5 text-xs text-slate-300">
+                        <div class="flex justify-between text-[10px] uppercase tracking-wide text-slate-500 pb-1 border-b border-slate-700">
+                            <span>Nội dung chi phí</span><span>Giá trị sau thuế (đồng)</span>
+                        </div>
+                                <div class="flex justify-between gap-3 py-1.5 border-b border-slate-800">
+                                    <span class="text-slate-400"><span class="text-slate-500 mr-1.5">1.</span>Chi phí xây dựng</span>
+                                    <span class="font-semibold text-white tabular-nums whitespace-nowrap">6.098.739.723</span>
+                                </div>
+                                <div class="flex justify-between gap-3 py-1.5 border-b border-slate-800">
+                                    <span class="text-slate-400"><span class="text-slate-500 mr-1.5">2.</span>Chi phí quản lý dự án</span>
+                                    <span class="font-semibold text-white tabular-nums whitespace-nowrap">184.260.997</span>
+                                </div>
+                                <div class="flex justify-between gap-3 py-1.5 border-b border-slate-800">
+                                    <span class="text-slate-400"><span class="text-slate-500 mr-1.5">3.</span>Chi phí tư vấn đầu tư xây dựng</span>
+                                    <span class="font-semibold text-white tabular-nums whitespace-nowrap">642.395.151</span>
+                                </div>
+                                <div class="flex justify-between gap-3 py-1.5 border-b border-slate-800">
+                                    <span class="text-slate-400"><span class="text-slate-500 mr-1.5">4.</span>Chi phí khác</span>
+                                    <span class="font-semibold text-white tabular-nums whitespace-nowrap">199.168.403</span>
+                                </div>
+                                <div class="flex justify-between gap-3 py-1.5 border-b border-slate-800">
+                                    <span class="text-slate-400"><span class="text-slate-500 mr-1.5">5.</span>Chi phí dự phòng</span>
+                                    <span class="font-semibold text-white tabular-nums whitespace-nowrap">356.228.214</span>
+                                </div>
+                        <div class="mt-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/40">
+                            <div class="flex justify-between items-baseline gap-3">
+                                <span class="font-bold text-amber-300 uppercase text-[11px]">Tổng mức đầu tư (làm tròn)</span>
+                                <span class="font-bold text-amber-300 text-sm tabular-nums whitespace-nowrap">7.481.000.000</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 italic">Bằng chữ: Bảy tỷ, bốn trăm tám mươi mốt triệu đồng.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast Thông báo -->
+    <div id="toastNotification" class="fixed top-16 right-4 z-50 transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none">
+        <div class="bg-slate-800 border border-teal-500/50 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+            <span id="toastMessage">Đã lưu dữ liệu thành công</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CẤU HÌNH 3 TRẠM 360° & DỮ LIỆU PRE-FS
+        // ==========================================
+        const STORAGE_KEYS = {
+            NOTES: 'rach_muong_cui_1750m_prefeasibility_notes_v3'
+        };
+
+        const stations = [
+            {
+                id: 'st-01',
+                shortName: 'Trạm 01 (Km0+000)',
+                name: 'Trạm 01 - Cửa Rạch Ông Nhiêu & Toàn cảnh Rạch Mương Củi (Km0+000)',
+                chainage: 'Km0+000',
+                landmark: 'Ngã ba Rạch Ông Nhiêu',
+                desc: 'Bao quát ngã ba hợp lưu Rạch Ông Nhiêu và đoạn đầu Rạch Mương Củi (dài 570m) qua vùng trũng Phường Long Trường.',
+                panoUrl: 'https://truevirtualtours.com/panorama/216444/360view'
+            },
+            {
+                id: 'st-02',
+                shortName: 'Trạm 02 (Km0+570)',
+                name: 'Trạm 02 - Ngã ba phân nhánh Bắc & Đoạn chuyển tiếp (Km0+570)',
+                chainage: 'Km0+570',
+                landmark: 'Ngã ba phân nhánh 100m',
+                desc: 'Khu vực nút giao giữa đoạn chính 570m, nhánh phụ phía Bắc dài 100m và đoạn nối tiếp 130m.',
+                panoUrl: 'https://truevirtualtours.com/panorama/224852/360view'
+            },
+            {
+                id: 'st-03',
+                shortName: 'Trạm 03 (Km1+750)',
+                name: 'Trạm 03 - Đoạn phía Đông & Nhánh ao đầm giáp Cao tốc (Km1+750)',
+                chainage: 'Km1+750',
+                landmark: 'Giáp Cao tốc HCM–LT–DG',
+                desc: 'Quan sát toàn cảnh đoạn phía Đông dài 450m hướng đường Trường Lưu và nhánh vòng khu ao đầm 500m giáp Cao tốc TP.HCM – Long Thành – Dầu Giây.',
+                panoUrl: 'https://truevirtualtours.com/panorama/227886/360view'
+            }
+        ];
+
+        const defaultNotes = [];
+
+        let currentStation = stations[0];
+        let isExpandedView = false;
+        let isSchematicVisible = true;
+        let isSchematicZoomed = false;
+        let observationNotes = [];
+
+        // ==========================================
+        // 2. KHỞI TẠO & CHUYỂN ĐỔI 3 TRẠM FLYCAM
+        // ==========================================
+        function initApp() {
+            try {
+                const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+                observationNotes = savedNotes ? JSON.parse(savedNotes) : [...defaultNotes];
+            } catch (e) {
+                observationNotes = [...defaultNotes];
+            }
+
+            renderStationButtons();
+            selectStation('st-01', false);
+            updateNotesCountBadge();
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function renderStationButtons() {
+            const container = document.getElementById('stationList');
+            if (!container) return;
+
+            container.innerHTML = stations.map(st => {
+                const isActive = st.id === currentStation.id;
+                return `
+                    <button 
+                        onclick="selectStation('${st.id}', true)"
+                        id="btn-station-${st.id}"
+                        class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 shrink-0 border ${
+                            isActive 
+                                ? 'bg-teal-500/20 text-teal-300 border-teal-500/50 shadow-sm' 
+                                : 'bg-slate-800/80 text-slate-400 border-slate-700/70 hover:text-slate-200 hover:bg-slate-800'
+                        }"
+                    >
+                        <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-teal-400 animate-pulse' : 'bg-slate-500'}"></span>
+                        <span>${st.shortName}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStation(stationId, showNotify = true) {
+            const found = stations.find(s => s.id === stationId);
+            if (!found) return;
+            currentStation = found;
+
+            // Cập nhật nhãn tiêu đề & mô tả lý trình
+            const headerLabel = document.getElementById('headerStationLabel');
+            const chainageBadge = document.getElementById('stationChainageBadge');
+            const terrainDesc = document.getElementById('stationTerrainDesc');
+            const elevationTag = document.getElementById('stationElevationTag');
+            const currentStationTag = document.getElementById('currentStationTag');
+            const panoFrame = document.getElementById('panoFrame');
+
+            if (headerLabel) headerLabel.textContent = found.name;
+            if (chainageBadge) chainageBadge.textContent = found.chainage;
+            if (terrainDesc) terrainDesc.textContent = found.desc;
+            if (elevationTag) elevationTag.textContent = found.landmark;
+            if (currentStationTag) currentStationTag.textContent = found.shortName;
+
+            if (panoFrame && panoFrame.src !== found.panoUrl) {
+                panoFrame.src = found.panoUrl;
+            }
+
+            // Cập nhật trạng thái nổi bật trên sơ đồ tuyến SVG
+            stations.forEach(st => {
+                const node = document.getElementById(`mapNode-${st.id}`);
+                if (!node) return;
+                const circles = node.querySelectorAll('circle');
+                if (circles.length >= 2) {
+                    if (st.id === found.id) {
+                        circles[0].setAttribute('fill', '#14b8a6');
+                        circles[0].setAttribute('fill-opacity', '0.45');
+                        circles[1].setAttribute('fill', '#14b8a6');
+                    } else {
+                        circles[0].setAttribute('fill', '#0ea5e9');
+                        circles[0].setAttribute('fill-opacity', '0.25');
+                        circles[1].setAttribute('fill', '#0284c7');
+                    }
+                }
+            });
+
+            renderStationButtons();
+            if (showNotify) {
+                showToast(`Đã chuyển góc quan sát: ${found.shortName}`);
+            }
+        }
+
+        function reloadCurrentStation() {
+            const panoFrame = document.getElementById('panoFrame');
+            if (panoFrame && currentStation) {
+                panoFrame.src = 'about:blank';
+                setTimeout(() => {
+                    panoFrame.src = currentStation.panoUrl;
+                }, 120);
+                showToast(`Đang tải lại ${currentStation.shortName}...`);
+            }
+        }
+
+        // ==========================================
+        // 3. ĐIỀU KHIỂN SƠ ĐỒ TUYẾN & KHUNG XEM 360°
+        // ==========================================
+        function toggleSchematicMap() {
+            const overlay = document.getElementById('schematicMapOverlay');
+            const btnText = document.getElementById('schematicBtnText');
+            if (!overlay) return;
+
+            isSchematicVisible = !isSchematicVisible;
+            if (isSchematicVisible) {
+                overlay.classList.remove('hidden');
+                if (btnText) btnText.textContent = 'Ẩn sơ đồ tuyến';
+            } else {
+                overlay.classList.add('hidden');
+                if (btnText) btnText.textContent = 'Hiện sơ đồ tuyến';
+            }
+        }
+
+        function toggleSchematicZoom() {
+            const overlay = document.getElementById('schematicMapOverlay');
+            const zoomText = document.getElementById('schematicZoomText');
+            if (!overlay) return;
+
+            isSchematicZoomed = !isSchematicZoomed;
+            if (isSchematicZoomed) {
+                overlay.classList.remove('w-[300px]', 'sm:w-[375px]');
+                overlay.classList.add('w-[94%]', 'sm:w-[640px]');
+                if (zoomText) zoomText.textContent = 'Thu nhỏ';
+            } else {
+                overlay.classList.remove('w-[94%]', 'sm:w-[640px]');
+                overlay.classList.add('w-[300px]', 'sm:w-[375px]');
+                if (zoomText) zoomText.textContent = 'Phóng to';
+            }
+        }
+
+        function toggleExpandedView() {
+            const viewer = document.getElementById('viewerContainer');
+            const sidePanel = document.getElementById('sidePanelContainer');
+            const expandText = document.getElementById('expandViewText');
+            if (!viewer || !sidePanel) return;
+
+            isExpandedView = !isExpandedView;
+            if (isExpandedView) {
+                viewer.classList.remove('lg:w-[65%]');
+                viewer.classList.add('lg:w-full');
+                sidePanel.classList.add('hidden');
+                if (expandText) expandText.textContent = 'Thu gọn khung 360°';
+            } else {
+                viewer.classList.remove('lg:w-full');
+                viewer.classList.add('lg:w-[65%]');
+                sidePanel.classList.remove('hidden');
+                if (expandText) expandText.textContent = 'Mở rộng khung 360°';
+            }
+        }
+
+        function toggleFullscreen() {
+            const viewer = document.getElementById('viewerContainer');
+            if (!viewer) return;
+
+            if (!document.fullscreenElement) {
+                viewer.requestFullscreen().catch(() => {
+                    showToast('Trình duyệt không hỗ trợ chế độ toàn màn hình tại khung này');
+                });
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function openPopupWindow() {
+            const w = Math.min(1280, window.screen.availWidth - 80);
+            const h = Math.min(820, window.screen.availHeight - 80);
+            const left = (window.screen.availWidth - w) / 2;
+            const top = (window.screen.availHeight - h) / 2;
+            window.open(
+                currentStation.panoUrl,
+                'RachMuongCui360Window',
+                `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`
+            );
+        }
+
+        // ==========================================
+        // 4. CHUYỂN TAB & LƯU GHI NHẬN HIỆN TRẠNG
+        // ==========================================
+        function switchTab(tabName) {
+            const panels = document.querySelectorAll('.tab-panel');
+            panels.forEach(panel => panel.classList.add('hidden'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active', 'bg-slate-800', 'text-teal-400', 'shadow-sm', 'border', 'border-slate-700/80');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activePanel = document.getElementById(`tab-panel-${tabName}`);
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+
+            if (activePanel) activePanel.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'bg-slate-800', 'text-teal-400', 'shadow-sm', 'border', 'border-slate-700/80');
+                activeBtn.classList.remove('text-slate-400');
+            }
+        }
+
+        function focusObservationForm() {
+            if (isExpandedView) {
+                toggleExpandedView();
+            }
+            switchTab('notes');
+            const input = document.getElementById('noteChainage');
+            if (input) {
+                input.focus();
+                if (!input.value) {
+                    input.value = currentStation.chainage;
+                }
+            }
+        }
+
+        function addObservationNote(event) {
+            event.preventDefault();
+            const chainage = document.getElementById('noteChainage').value.trim();
+            const side = document.getElementById('noteSide').value;
+            const category = document.getElementById('noteCategory').value.trim();
+            const priority = document.getElementById('notePriority').value;
+            const desc = document.getElementById('noteDesc').value.trim();
+
+            if (!chainage || !desc) return;
+
+            const newNote = {
+                id: 'note-' + Date.now(),
+                stationId: currentStation.id,
+                stationName: currentStation.shortName,
+                chainage,
+                side,
+                category,
+                priority,
+                desc,
+                createdAt: new Date().toLocaleString('vi-VN')
+            };
+
+            observationNotes.unshift(newNote);
+            try {
+                localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(observationNotes));
+            } catch (e) {}
+
+            updateNotesCountBadge();
+            document.getElementById('noteChainage').value = '';
+            document.getElementById('noteDesc').value = '';
+            showToast('Đã lưu ghi nhận hiện trạng vào dữ liệu Pre-FS');
+        }
+
+        function updateNotesCountBadge() {
+            const badge = document.getElementById('notesCountBadge');
+            if (badge) {
+                badge.textContent = observationNotes.length;
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
+
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-x-0', 'opacity-100');
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
